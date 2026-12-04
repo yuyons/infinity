@@ -73,6 +73,18 @@
           <div class="signal-empty">종가를 입력하면 신호가 표시됩니다</div>
         </div>
       </div>
+
+      <div class="result-card trader-card" id="traderCard">
+        <h3>자동매매 · trader.py</h3>
+        <p class="info-text trader-help">아이폰 단축어 "무매계산" / "무매주문"을 실행합니다. 실행 후 돌아와서 [결과 붙여넣기]를 누르세요.</p>
+        <div class="trader-btns">
+          <button class="ghost-btn" id="traderCalcBtn">오늘 계산</button>
+          <button class="primary-btn" id="traderSendBtn">오늘 주문</button>
+        </div>
+        <button class="ghost-btn trader-paste" id="traderPasteBtn">결과 붙여넣기</button>
+        <div class="trader-meta" id="traderMeta"></div>
+        <pre class="trader-out" id="traderOut"></pre>
+      </div>
     </section>
 
     <!-- 40무매 -->
@@ -268,7 +280,7 @@
         <p>본 도구는 개인 기록·계산 보조용입니다. 투자 자문이 아니며, 3배 레버리지 ETF는 변동성이 매우 큽니다. 모든 판단과 책임은 사용자 본인에게 있습니다.</p>
       </div>
 
-      <div class="footer-note">v0.1 · IndexedDB local-only · 오션</div>
+      <div class="footer-note">v0.11.0 · IndexedDB local-only · 오션</div>
     </section>
   </main>
 
