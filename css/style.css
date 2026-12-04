@@ -297,6 +297,23 @@ main { padding: 16px; padding-bottom: 80px; }
 }
 .danger-btn:active { background: #fef2f2; }
 
+/* ===== Trader (trader.py 연동) ===== */
+.trader-card { margin-top: 14px; }
+.trader-help { font-size: 11px; margin-bottom: 4px; }
+.trader-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: end; }
+.trader-btns .ghost-btn { width: 100%; padding: 14px; margin-top: 12px; font-weight: 700; }
+.trader-paste { width: 100%; }
+.trader-meta { font-size: 11px; color: var(--text-mute); margin-top: 10px; }
+.trader-out {
+  margin-top: 6px; padding: 10px;
+  background: var(--bg-elev-2); border-radius: var(--radius-sm);
+  font-family: "SF Mono", Menlo, monospace; font-size: 11px; line-height: 1.5;
+  white-space: pre-wrap; word-break: break-all;
+}
+.trader-out:empty { display: none; }
+.trader-out .ok { color: var(--buy); }
+.trader-out .ng { color: var(--sell); font-weight: 700; }
+
 /* ===== Result Card ===== */
 .result-card h3, .history-card h3, .info-card h3 {
   font-size: 14px; font-weight: 700; letter-spacing: 1px;
