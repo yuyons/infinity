@@ -808,6 +808,66 @@ const App = (() => {
     await renderHistory('vr', 'vrHistory');
   }
 
+  // ===== trader.py 연동 (iOS 단축어) =====
+  const TRADER_SHORTCUT = { calc: '무매계산', send: '무매주문' };
+
+  function runShortcut(name) {
+    window.location.href = `shortcuts://run-shortcut?name=${encodeURIComponent(name)}`;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  function renderTraderResult(last) {
+    const out = $('#traderOut');
+    const meta = $('#traderMeta');
+    if (!last || !last.text) {
+      out.innerHTML = '';
+      meta.textContent = '';
+      return;
+    }
+    out.innerHTML = last.text.split('\n').map(line => {
+      const esc = escapeHtml(line);
+      if (/^\s*✗|실패|불일치|오류|Traceback|Error/.test(line)) return `<span class="ng">${esc}</span>`;
+      if (/^\s*✓|전송 완료|반영 →/.test(line)) return `<span class="ok">${esc}</span>`;
+      return esc;
+    }).join('\n');
+    const at = new Date(last.at).toLocaleString('ko-KR', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+    meta.textContent = `마지막 결과 · ${at} 붙여넣음`;
+  }
+
+  function bindTrader() {
+    $('#traderCalcBtn').addEventListener('click', () => runShortcut(TRADER_SHORTCUT.calc));
+
+    $('#traderSendBtn').addEventListener('click', () => {
+      const msg = '실제 주문을 메리츠로 전송합니다.\n\n'
+        + '먼저 [오늘 계산]으로 주문표를 확인하셨나요?\n'
+        + '(오늘 이미 전송했다면 trader.py가 중복 전송을 막습니다)';
+      if (!confirm(msg)) return;
+      runShortcut(TRADER_SHORTCUT.send);
+    });
+
+    $('#traderPasteBtn').addEventListener('click', async () => {
+      let text = '';
+      try {
+        text = await navigator.clipboard.readText();
+      } catch (err) {
+        toast('클립보드 읽기 실패 — 붙여넣기를 허용해 주세요');
+        return;
+      }
+      text = (text || '').trim();
+      if (!/SOXL|TQQQ|주문|체결|세션|✗|✓|trader/.test(text)) {
+        toast('클립보드에 trader.py 결과가 없습니다');
+        return;
+      }
+      const last = { text, at: Date.now() };
+      await DB.setApp('traderLast', last);
+      renderTraderResult(last);
+      toast('결과 불러옴');
+    });
+  }
+
   // ===== Init =====
   async function init() {
     const savedTicker = await DB.getApp('currentTicker');
@@ -820,6 +880,8 @@ const App = (() => {
     bindConfigSave();
     bindTradeModal();
     bindSettings();
+    bindTrader();
+    renderTraderResult(await DB.getApp('traderLast'));
     await renderTickerList();
     await loadConfigsToUI();
     await refreshAll();
